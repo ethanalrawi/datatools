@@ -280,8 +280,21 @@ if uploaded_file is not None:
             wb.save(output)
             output.seek(0)
             
-            # Download button
-            filename = uploaded_file.name.replace('.xlsx', '_pctstr.xlsx').replace('.xls', '_pctstr.xlsx')
+            # Download button - fix filename to avoid double extension
+            original_name = uploaded_file.name
+            # Remove existing extension
+            if original_name.endswith('.xlsx'):
+                base_name = original_name[:-5]  # Remove .xlsx
+            elif original_name.endswith('.xls'):
+                base_name = original_name[:-4]  # Remove .xls
+            else:
+                base_name = original_name
+            
+            # Remove _pctstr if already present to avoid duplication
+            if base_name.endswith('_pctstr'):
+                base_name = base_name[:-7]
+            
+            filename = f"{base_name}_pctstr.xlsx"
             st.download_button(
                 label="📥 Download Processed Excel File",
                 data=output,
